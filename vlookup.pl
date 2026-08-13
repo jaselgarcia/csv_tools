@@ -4,6 +4,10 @@ use strict; use warnings;
 use open qw( :std :encoding(utf-8) );
 use Text::CSV;
 use Getopt::Std;
+use List::Util qw ( 
+	any 
+	none
+);
 
 my (	%options,
 	$FS,
@@ -73,18 +77,19 @@ while (<stdin>) {
 	}
 
 	# Regex branching logic should be refactored
-	foreach my $value (values %values) {
-		if (defined $options{"r"}) { 
-			foreach my $regex (keys %{$lookup_hash}) {
-				if ($value =~ m/$regex/) {
-					$return = $lookup_hash->{$regex}->[$return_idx] // undef;
-					
-					push @freq, $return if defined $return;
-					# warn "\t$regex <- $value\n";
-				}
-			}
-		} else {
+	if (defined $options{"r"}) { 
+		foreach my $value (values %values) {
+			my @matches = grep { $value =~ $_ } keys %{$lookup_hash};
 
+			foreach my $match (@matches) {
+				$return = $lookup_hash->{$match}->[$return_idx];
+				push @freq, $return if defined $return;
+
+				# warn "$value -> $match\n";
+			};
+		}
+	} else {
+		foreach my $value (values %values) {
 			$return = $lookup_hash->{$value}->[$return_idx] // undef;
 			
 			push @freq, $return if defined $return;

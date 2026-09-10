@@ -106,6 +106,6 @@ while (<stdin>) {
 	next if (defined $options{"o"} && ! defined $return);
 
 	printf("%s%s\n", 
-		defined $options{"l"} ? "$. " : "", 
+		defined $options{"l"} ? "$.$FS" : "", 
 		defined $return ? $return : 0);
 }

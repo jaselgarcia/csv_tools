@@ -9,14 +9,21 @@ use jg_dev::util::string qw(
 	proper_case
 );
 
+our ($csv,
+     $headers);
+
 our @EXPORT_OK = qw(
 	field
-	idx
+    clone
 );
 
+sub clone {
+    ($csv, $headers) = @_;
+}
+
 sub field {
-	my ($request, $csv, @headers) = @_;
-	my $idx = idx($request, @headers);	
+	my ($request) = @_;
+	my $idx = idx($request);	
 	my @fields = $csv->fields();
 
 	return "" if uc $fields[$idx] eq "ANON";
@@ -27,10 +34,10 @@ sub field {
 }
 
 sub idx {
-	my ($request, @headers) = @_;
+	my ($request) = @_;
 
-	foreach my $idx (keys @headers) {
-		return "$idx" if $headers[$idx] =~ /$request/;
+	foreach my $idx (keys @{ $headers }) {
+		return "$idx" if $headers->[$idx] =~ /$request/;
 	}
 
 	# Die if requested header doesn't exist
